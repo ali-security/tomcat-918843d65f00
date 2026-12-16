@@ -765,11 +765,13 @@ public class TestRemoteIpFilter extends TomcatBaseTest {
 
     /*
      * Not in the upstream commit. The default configuration (only the filter
-     * name and class) uses the default protocolHeader of X-Forwarded-Proto.
+     * name and class) has no protocolHeader in this version, so
+     * X-Forwarded-Proto is ignored and the request (and the session cookie)
+     * must not be marked as secure.
      */
     @Test
     public void testJSessionIdSecureDefaultConfiguration() throws Exception {
-        doTestJSessionIdSecure("https", true, false);
+        doTestJSessionIdSecure("https", false, false);
     }
 
 
