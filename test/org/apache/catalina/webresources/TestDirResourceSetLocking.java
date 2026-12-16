@@ -75,7 +75,9 @@ public class TestDirResourceSetLocking {
         /*
          * As in the sibling tests in this package, the DirResourceSet is started
          * by its own constructor because TesterWebResourceRoot reports an
-         * available state.
+         * available state. That matters here because initInternal() is what
+         * checks for exposure to CVE-2024-56337 (see
+         * TestDirResourceSetCanonCaches).
          */
         dirResourceSet = new DirResourceSet(root, "/", tempDir.getAbsolutePath(), "/");
         Assert.assertEquals("The DirResourceSet must be started so that initInternal() has run",
