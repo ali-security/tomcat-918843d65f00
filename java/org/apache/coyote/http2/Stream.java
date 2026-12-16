@@ -274,7 +274,7 @@ class Stream extends AbstractStream implements HeaderEmitter {
             if (!HttpParser.isToken(c) || Character.isUpperCase(c)) {
                 headerException = new StreamException(sm.getString(
                         "stream.header.name.invalidCharacter", getConnectionId(), getIdentifier(),
-                        Character.toString(c), name), Http2Error.PROTOCOL_ERROR, getIdAsInt());
+                        Character.toString(c), name), Http2Error.PROTOCOL_ERROR, getIdentifier().intValue());
                 // No need for further processing. The stream will be reset.
                 return;
             }
@@ -288,7 +288,7 @@ class Stream extends AbstractStream implements HeaderEmitter {
                     headerException = new StreamException(sm.getString(
                             "stream.header.value.invalidCharacter.start", getConnectionId(),
                             getIdentifier(), Character.toString(c), value),
-                            Http2Error.PROTOCOL_ERROR, getIdAsInt());
+                            Http2Error.PROTOCOL_ERROR, getIdentifier().intValue());
                     // No need for further processing. The stream will be reset.
                     return;
                 }
@@ -297,7 +297,7 @@ class Stream extends AbstractStream implements HeaderEmitter {
                     headerException = new StreamException(sm.getString(
                             "stream.header.value.invalidCharacter.end", getConnectionId(),
                             getIdentifier(), Character.toString(c), value),
-                            Http2Error.PROTOCOL_ERROR, getIdAsInt());
+                            Http2Error.PROTOCOL_ERROR, getIdentifier().intValue());
                     // No need for further processing. The stream will be reset.
                     return;
                 }
@@ -306,7 +306,7 @@ class Stream extends AbstractStream implements HeaderEmitter {
                     headerException = new StreamException(sm.getString(
                             "stream.header.value.invalidCharacter", getConnectionId(),
                             getIdentifier(), Character.toString(c), value),
-                            Http2Error.PROTOCOL_ERROR, getIdAsInt());
+                            Http2Error.PROTOCOL_ERROR, getIdentifier().intValue());
                     // No need for further processing. The stream will be reset.
                     return;
                 }
