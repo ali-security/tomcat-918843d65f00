@@ -17,13 +17,14 @@
 package org.apache.catalina.servlets;
 
 import java.io.File;
+import java.lang.reflect.Field;
 
 import org.junit.Assert;
+import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import org.apache.catalina.Context;
-import org.apache.catalina.Wrapper;
+import org.apache.catalina.connector.CoyoteAdapter;
 import org.apache.catalina.startup.SimpleHttpClient;
 import org.apache.catalina.startup.Tomcat;
 import org.apache.catalina.startup.TomcatBaseTest;
@@ -41,16 +42,23 @@ public class TestDefaultServletRedirectBackslash extends TomcatBaseTest {
 
     @Test
     public void testRedirectBackslashNotProtocolRelative() throws Exception {
+        // CoyoteAdapter.ALLOW_BACKSLASH is read once when the class loads. If
+        // another test in the same JVM loaded it first, raw backslashes are
+        // rejected with a 400 and this scenario cannot be exercised.
+        Field allowBackslash = CoyoteAdapter.class.getDeclaredField("ALLOW_BACKSLASH");
+        allowBackslash.setAccessible(true);
+        Assume.assumeTrue("CoyoteAdapter loaded before ALLOW_BACKSLASH was set",
+                allowBackslash.getBoolean(null));
+
         Tomcat tomcat = getTomcatInstance();
 
-        tomcat.setAddDefaultWebXmlToWebapp(false);
         // Raw backslashes are rejected by the HTTP parser unless explicitly relaxed
         tomcat.getConnector().setProperty("relaxedPathChars", "\\");
 
         File appDir = new File("test/webapp");
-        Context ctx = tomcat.addWebapp(null, "", appDir.getAbsolutePath());
-        Wrapper defaultServlet = Tomcat.addServlet(ctx, "default", new DefaultServlet());
-        defaultServlet.addMapping("/");
+        // addWebapp() always installs the default web.xml settings in this
+        // version, including the DefaultServlet mapped to "/"
+        tomcat.addWebapp(null, "", appDir.getAbsolutePath());
 
         tomcat.start();
 
